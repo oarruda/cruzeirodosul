@@ -1,26 +1,47 @@
 "use server";
 
-import { addDoc, collection, doc, runTransaction } from "firebase/firestore";
-import { getSdks } from "@/firebase";
 import type { CartItem } from "@/types";
-import { initializeFirebase } from "@/firebase";
-import { errorEmitter, FirestorePermissionError } from "@/firebase";
+import { initializeFirebaseServer } from "@/firebase/server";
+import { collection, addDoc, doc, runTransaction } from "firebase/firestore";
 
 type OrderPayload = {
     customer: {
         name: string;
-        email: string;
+        whatsapp: string;
+        address: {
+            cep: string;
+            street: string;
+            number: string;
+            complement: string;
+            neighborhood: string;
+            city: string;
+            state: string;
+        };
+        deliveryMethod: string;
+        paymentMethod: string;
     },
     items: CartItem[];
     total: number;
 }
 
 export async function placeOrderAction(payload: OrderPayload) {
-    const { firestore } = initializeFirebase();
+    const { firestore } = initializeFirebaseServer();
+    
     try {
         const orderData = {
             customerName: payload.customer.name,
-            customerEmail: payload.customer.email,
+            customerWhatsapp: payload.customer.whatsapp,
+            deliveryAddress: {
+                cep: payload.customer.address.cep,
+                street: payload.customer.address.street,
+                number: payload.customer.address.number,
+                complement: payload.customer.address.complement,
+                neighborhood: payload.customer.address.neighborhood,
+                city: payload.customer.address.city,
+                state: payload.customer.address.state,
+            },
+            deliveryMethod: payload.customer.deliveryMethod,
+            paymentMethod: payload.customer.paymentMethod,
             totalAmount: payload.total,
             orderDate: new Date().toISOString(),
             items: payload.items.map(item => ({
@@ -31,42 +52,46 @@ export async function placeOrderAction(payload: OrderPayload) {
             })),
         };
         
-        const orderRef = await addDoc(collection(firestore, 'orders'), orderData)
-        .catch(serverError => {
-            const permissionError = new FirestorePermissionError({
-                path: 'orders',
-                operation: 'create',
-                requestResourceData: orderData
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            // Re-throw to be caught by the outer try-catch
-            throw permissionError;
-        });
+        // Use transaction to validate stock and update it atomically
+        const orderId = await runTransaction(firestore, async (transaction) => {
+            // First, read all cupcakes and validate stock (all reads must come first)
+            const stockChecks = await Promise.all(
+                payload.items.map(async (item) => {
+                    const cupcakeRef = doc(firestore, 'cupcakes', item.cupcake.id);
+                    const cupcakeDoc = await transaction.get(cupcakeRef);
+                    
+                    if (!cupcakeDoc.exists()) {
+                        throw new Error(`Cupcake ${item.cupcake.name} não encontrado!`);
+                    }
+                    
+                    const currentStock = cupcakeDoc.data()?.stock || 0;
+                    const newStock = currentStock - item.quantity;
+                    
+                    if (newStock < 0) {
+                        throw new Error(`Estoque insuficiente para ${item.cupcake.name}.`);
+                    }
+                    
+                    return { ref: cupcakeRef, newStock };
+                })
+            );
 
-        // Reduce stock
-        await runTransaction(firestore, async (transaction) => {
-            for (const item of payload.items) {
-                const cupcakeRef = doc(firestore, 'cupcakes', item.cupcake.id);
-                const cupcakeDoc = await transaction.get(cupcakeRef);
-                if (!cupcakeDoc.exists()) {
-                    throw new Error(`Cupcake ${item.cupcake.name} not found!`);
-                }
-                const newStock = cupcakeDoc.data().stockQuantity - item.quantity;
-                if (newStock < 0) {
-                    throw new Error(`Not enough stock for ${item.cupcake.name}.`);
-                }
-                transaction.update(cupcakeRef, { stockQuantity: newStock });
+            // Now perform all writes
+            // Create order document
+            const orderRef = doc(collection(firestore, 'orders'));
+            transaction.set(orderRef, orderData);
+
+            // Update stock for all cupcakes
+            for (const { ref, newStock } of stockChecks) {
+                transaction.update(ref, { stock: newStock });
             }
+
+            return orderRef.id;
         });
 
-        return { success: true, orderId: orderRef.id };
+        return { success: true, orderId };
 
     } catch (error) {
         console.error("Failed to place order:", error);
-        // Ensure we re-throw a generic error to the client
-        if (error instanceof FirestorePermissionError) {
-             throw new Error("You don't have permission to place an order.");
-        }
-        throw new Error((error as Error).message || "Could not place order.");
+        throw new Error((error as Error).message || "Não foi possível processar o pedido.");
     }
 }

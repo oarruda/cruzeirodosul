@@ -25,51 +25,90 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Allows anyone to read cupcake information. Only allows admins to create, update, and delete.
-     * @path /cupcakes/{cupcakeId}
-     * @allow (get, list) - Any user can read cupcake information.
-     * @deny (create, update, delete) - No user can create, update, or delete cupcake information.
-     * @principle Allows public read access to product information.
-     */
+    // Publicly readable cupcakes. Only admins (custom claim `admin == true`) may create/update/delete.
     match /cupcakes/{cupcakeId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+
+      // Allow admins (custom claim) OR the specific admin email while configuring claims.
+      allow create, delete: if (isAdmin() || (request.auth.token.email == "rafael@rafaelarruda.com"))
+        && validCupcake(request.resource.data);
+      
+      // Allow stock updates for anyone (needed for order processing)
+      // Only the stock field can be updated, and it must decrease
+      allow update: if (isAdmin() || (request.auth.token.email == "rafael@rafaelarruda.com"))
+        && validCupcake(request.resource.data)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+        && request.resource.data.stock < resource.data.stock
+        && request.resource.data.stock >= 0);
     }
 
-    /**
-     * @description Allows a user to create, read, update, and delete their own order.
-     * @path /orders/{orderId}
-     * @allow (create) - A user with auth can create a new order.
-     * @allow (get, list, update, delete) - A user with auth can read their own order data.
-     * @deny (get, list, update, delete) - A user cannot read or modify another user's order data.
-     * @principle Enforces document ownership for orders.
-     */
+    // Orders: anyone can create orders (public checkout), but cannot read/update/delete.
     match /orders/{orderId} {
-      allow get, list, update, delete: if isSignedIn() && isOwner(orderId);
-      allow create: if isSignedIn();
+      allow create: if request.resource.data.keys().hasAll(['customerName', 'customerWhatsapp', 'deliveryAddress', 'deliveryMethod', 'paymentMethod', 'totalAmount', 'orderDate', 'items'])
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 2
+        && request.resource.data.customerWhatsapp is string
+        && (request.resource.data.customerWhatsapp.matches('^\\d{10,11}$') || request.resource.data.customerWhatsapp.matches('^\\(?\\d{2}\\)?\\s?\\d{4,5}-?\\d{4}$'))
+        && request.resource.data.deliveryAddress.keys().hasAll(['cep', 'street', 'number', 'neighborhood', 'city', 'state'])
+        && request.resource.data.deliveryAddress.cep is string
+        && request.resource.data.deliveryAddress.cep.matches('^\\d{8}$')
+        && request.resource.data.deliveryAddress.street is string
+        && request.resource.data.deliveryAddress.number is string
+        && request.resource.data.deliveryAddress.neighborhood is string
+        && request.resource.data.deliveryAddress.city is string
+        && request.resource.data.deliveryAddress.state is string
+        && request.resource.data.deliveryAddress.state.size() == 2
+        && request.resource.data.deliveryMethod is string
+        && request.resource.data.deliveryMethod == 'motoboy'
+        && request.resource.data.paymentMethod is string
+        && (request.resource.data.paymentMethod == 'pix' || request.resource.data.paymentMethod == 'dinheiro')
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount >= 0;
+      allow get, list, update, delete: if false; // Orders are write-only for simplicity
     }
 
-    /**
-     * @description Allows a user to create, read, update, and delete their own order items.
-     * @path /orders/{orderId}/orderItems/{orderItemId}
-     * @allow (create) - A user with auth can create a new order item under their order.
-     * @allow (get, list, update, delete) - A user with auth can read their own order item data.
-     * @deny (get, list, update, delete) - A user cannot read or modify another user's order item data.
-     * @principle Enforces document ownership for order items.
-     */
     match /orders/{orderId}/orderItems/{orderItemId} {
-      allow get, list, update, delete: if isSignedIn() && isOwner(orderId);
       allow create: if isSignedIn();
+      allow get, list, update, delete: if isSignedIn() && resourceExistsAndOwnedBy(request, orderId);
     }
 
-    // Helper functions
+    // Store settings: publicly readable, but only admins can write
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "rafael@rafaelarruda.com";
+    }
+
+    // Helpers
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(orderId) {
-      return request.auth.uid == orderId;
+    // Expects a custom claim `admin: true` set on the user's token via Firebase Admin SDK.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Basic validation for cupcake documents
+    function validCupcake(data) {
+      return data.keys().hasOnly(['name', 'description', 'price', 'stock', 'imageUrl', 'imageHint'])
+        && data.name is string
+        && data.name.size() >= 3
+        && data.description is string
+        && data.description.size() >= 10
+        && data.price is number
+        && data.price >= 0
+        && data.stock is number
+        && data.stock >= 0
+        && data.imageUrl is string
+        && data.imageUrl.matches('^https?://.+')
+        && data.imageHint is string
+        && data.imageHint.size() <= 30;
+    }
+
+    // Check that a resource exists and is owned by the authenticated user.
+    // For orders we expect the document to include `userId` or the orderId to equal the user's uid.
+    function resourceExistsAndOwnedBy(req, orderId) {
+      return (resource != null && resource.data.userId == request.auth.uid) || (orderId == request.auth.uid);
     }
   }
 }

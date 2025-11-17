@@ -2,7 +2,7 @@
 
 import AdminHeader from "@/components/admin/AdminHeader";
 import { useUser } from "@/firebase";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { LogIn } from "lucide-react";
 
@@ -13,12 +13,13 @@ export default function AdminLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!isUserLoading && !user && !pathname?.startsWith("/admin/login")) {
       router.push("/admin/login");
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, pathname]);
 
   if (isUserLoading) {
     return (
@@ -28,7 +29,11 @@ export default function AdminLayout({
     );
   }
 
+  // If no user, allow the login page to render so the form is visible.
   if (!user) {
+    if (pathname?.startsWith("/admin/login")) {
+      return <>{children}</>;
+    }
     return null;
   }
 

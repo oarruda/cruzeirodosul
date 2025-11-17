@@ -28,14 +28,15 @@ import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "../ui/textarea";
 import { useFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
+import { useStoreSettings } from "@/hooks/use-store-settings";
 
-const productSchema = z.object({
-  name: z.string().min(3, "Name must be at least 3 characters"),
-  description: z.string().min(10, "Description must be at least 10 characters"),
-  price: z.coerce.number().min(0, "Price cannot be negative"),
-  stock: z.coerce.number().int().min(0, "Stock cannot be negative"),
-  imageUrl: z.string().url("Must be a valid URL"),
-  imageHint: z.string().max(30, "Hint too long"),
+  const productSchema = z.object({
+  name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres"),
+  description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres"),
+  price: z.coerce.number().min(0, "O preço não pode ser negativo"),
+  stock: z.coerce.number().int().min(0, "O estoque não pode ser negativo"),
+  imageUrl: z.string().url("Deve ser uma URL válida"),
+  imageHint: z.string().max(30, "Sugestão muito longa"),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
@@ -49,6 +50,8 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { firestore } = useFirebase();
+  const { settings } = useStoreSettings();
+  const buttonColor = settings.buttonColor || '#22c55e';
   const isEditMode = !!cupcakeToEdit;
 
   const form = useForm<ProductFormValues>({
@@ -74,22 +77,22 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
 
   const onSubmit = async (data: ProductFormValues) => {
     if (!firestore) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Firestore is not available.",
-        });
-        return;
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Firestore não está disponível.",
+      });
+      return;
     }
     
     if (isEditMode && cupcakeToEdit) {
       const cupcakeRef = doc(firestore, "cupcakes", cupcakeToEdit.id);
       setDocumentNonBlocking(cupcakeRef, data, { merge: true });
-      toast({ title: "Success", description: "Cupcake updated." });
+      toast({ title: "Sucesso", description: "Cupcake atualizado." });
     } else {
       const cupcakesCollection = collection(firestore, "cupcakes");
       addDocumentNonBlocking(cupcakesCollection, data);
-      toast({ title: "Success", description: "New cupcake added." });
+      toast({ title: "Sucesso", description: "Novo cupcake adicionado." });
     }
     setOpen(false);
     form.reset();
@@ -101,26 +104,26 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="font-headline">
-            {isEditMode ? "Edit Cupcake" : "Add New Cupcake"}
+            {isEditMode ? "Editar cupcake" : "Adicionar novo cupcake"}
           </DialogTitle>
           <DialogDescription>
             {isEditMode
-              ? "Update the details of this cupcake."
-              : "Fill in the details for the new cupcake."}
+              ? "Atualize os detalhes deste cupcake."
+              : "Preencha os detalhes do novo cupcake."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField control={form.control} name="name" render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>Nome</FormLabel>
                     <FormControl><Input {...field} /></FormControl>
                     <FormMessage />
                 </FormItem>
             )} />
             <FormField control={form.control} name="description" render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>Descrição</FormLabel>
                     <FormControl><Textarea {...field} /></FormControl>
                     <FormMessage />
                 </FormItem>
@@ -128,14 +131,14 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
              <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="price" render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Price ($)</FormLabel>
+                        <FormLabel>Preço (R$)</FormLabel>
                         <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
                 <FormField control={form.control} name="stock" render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Stock</FormLabel>
+                        <FormLabel>Estoque</FormLabel>
                         <FormControl><Input type="number" {...field} /></FormControl>
                         <FormMessage />
                     </FormItem>
@@ -143,22 +146,30 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
             </div>
             <FormField control={form.control} name="imageUrl" render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Image URL</FormLabel>
+                    <FormLabel>URL da imagem</FormLabel>
                     <FormControl><Input {...field} /></FormControl>
                     <FormMessage />
                 </FormItem>
             )} />
             <FormField control={form.control} name="imageHint" render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Image Hint</FormLabel>
-                    <FormControl><Input placeholder="e.g. chocolate cupcake" {...field} /></FormControl>
-                    <FormDescription>One or two keywords for AI image search.</FormDescription>
+                    <FormLabel>Sugestão de imagem</FormLabel>
+                    <FormControl><Input placeholder="ex.: cupcake de chocolate" {...field} /></FormControl>
+                    <FormDescription>Uma ou duas palavras-chave para busca de imagem por IA.</FormDescription>
                     <FormMessage />
-                </Item>
+                </FormItem>
             )} />
 
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
+            <Button 
+              type="submit" 
+              disabled={form.formState.isSubmitting}
+              className="text-white"
+              style={{
+                backgroundColor: buttonColor,
+                borderColor: buttonColor,
+              }}
+            >
+              {form.formState.isSubmitting ? 'Salvando...' : 'Salvar alterações'}
             </Button>
           </form>
         </Form>

@@ -20,8 +20,8 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-2xl">Admin Login</CardTitle>
-          <CardDescription>Welcome back, please login to your account.</CardDescription>
+          <CardTitle className="font-headline text-2xl">Login Administrativo</CardTitle>
+          <CardDescription>Bem-vindo de volta, faça login na sua conta.</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />

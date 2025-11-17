@@ -18,11 +18,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LogIn } from "lucide-react";
 import { useAuth } from "@/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, getIdToken } from "firebase/auth";
+import { useStoreSettings } from "@/hooks/use-store-settings";
 
 const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email("Endereço de email inválido"),
+  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -32,6 +33,8 @@ export function LoginForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const { settings } = useStoreSettings();
+  const buttonColor = settings.buttonColor || '#22c55e';
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -41,27 +44,41 @@ export function LoginForm() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      toast({ title: "Login Successful", description: "Welcome back!" });
+      const credential = await signInWithEmailAndPassword(
+        auth,
+        data.email,
+        data.password
+      );
+      // Try to set an ID token cookie so middleware can detect an authenticated session.
+      try {
+        const idToken = await getIdToken(credential.user);
+        const maxAge = 60 * 60 * 24; // 1 day
+        const secure = process.env.NODE_ENV === "production" ? "; Secure; SameSite=Strict" : "";
+        document.cookie = `token=${idToken}; Max-Age=${maxAge}; path=/` + secure;
+      } catch (cookieErr) {
+        console.warn("Failed to set session cookie:", cookieErr);
+      }
+
+      toast({ title: "Login realizado", description: "Bem-vindo de volta!" });
       router.push("/admin");
     } catch (err: any) {
-      let errorMessage = "Something went wrong. Please try again.";
+      let errorMessage = "Algo deu errado. Por favor, tente novamente.";
       if (err.code) {
         switch (err.code) {
           case "auth/user-not-found":
           case "auth/wrong-password":
-            errorMessage = "Invalid email or password.";
+            errorMessage = "Email ou senha inválidos.";
             break;
           case "auth/invalid-email":
-            errorMessage = "Please enter a valid email address.";
+            errorMessage = "Por favor insira um endereço de email válido.";
             break;
           default:
-            errorMessage = "An unknown error occurred.";
+            errorMessage = "Ocorreu um erro desconhecido.";
         }
       }
       toast({
         variant: "destructive",
-        title: "Login Failed",
+        title: "Falha no login",
         description: errorMessage,
       });
     } finally {
@@ -79,7 +96,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="admin@example.com" {...field} />
+                <Input type="email" placeholder="admin@exemplo.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -90,7 +107,7 @@ export function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel>Senha</FormLabel>
               <FormControl>
                 <Input type="password" placeholder="••••••••" {...field} />
               </FormControl>
@@ -98,9 +115,17 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isLoading}>
-           {isLoading ? 'Logging in...' : <><LogIn className="mr-2 h-4 w-4" /> Login</>}
-        </Button>
+          <Button 
+            type="submit" 
+            className="w-full text-white" 
+            disabled={isLoading}
+            style={{
+              backgroundColor: buttonColor,
+              borderColor: buttonColor,
+            }}
+          >
+            {isLoading ? 'Entrando...' : <><LogIn className="mr-2 h-4 w-4" /> Entrar</>}
+          </Button>
       </form>
     </Form>
   );

@@ -13,6 +13,7 @@ type QuantitySelectorProps = {
   stock: number;
   onQuantityChange?: (quantity: number) => void;
   className?: string;
+  darkMode?: boolean;
 };
 
 export function QuantitySelector({
@@ -20,7 +21,8 @@ export function QuantitySelector({
   initialQuantity,
   stock,
   onQuantityChange,
-  className
+  className,
+  darkMode = false
 }: QuantitySelectorProps) {
   const [quantity, setQuantity] = useState(initialQuantity);
   const { updateQuantity } = useCart();
@@ -47,6 +49,7 @@ export function QuantitySelector({
         className="h-8 w-8"
         onClick={() => handleUpdate(quantity - 1)}
         disabled={quantity <= 1}
+        style={darkMode ? { color: '#000000', borderColor: '#000000' } : undefined}
       >
         <Minus className="h-4 w-4" />
       </Button>
@@ -57,6 +60,7 @@ export function QuantitySelector({
         onChange={(e) => handleUpdate(parseInt(e.target.value, 10) || 1)}
         min="1"
         max={stock}
+        style={darkMode ? { color: '#000000', borderColor: '#000000' } : undefined}
       />
       <Button
         variant="outline"
@@ -64,6 +68,7 @@ export function QuantitySelector({
         className="h-8 w-8"
         onClick={() => handleUpdate(quantity + 1)}
         disabled={quantity >= stock}
+        style={darkMode ? { color: '#000000', borderColor: '#000000' } : undefined}
       >
         <Plus className="h-4 w-4" />
       </Button>

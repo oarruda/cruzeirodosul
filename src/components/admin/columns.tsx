@@ -26,20 +26,20 @@ const DeleteMenuItem = ({ cupcakeId }: { cupcakeId: string }) => {
 
   const onDelete = () => {
     if (!firestore) {
-        toast({ variant: "destructive", title: "Error", description: "Firestore not available." });
+        toast({ variant: "destructive", title: "Erro", description: "Firestore não disponível." });
         return;
     }
     setIsDeleting(true);
     const docRef = doc(firestore, "cupcakes", cupcakeId);
     deleteDocumentNonBlocking(docRef);
-    toast({ title: "Success", description: "Cupcake deleted." });
+    toast({ title: "Sucesso", description: "Cupcake excluído." });
     // Note: No finally block needed as we are not awaiting
     setIsDeleting(false); 
   };
 
   return (
     <DropdownMenuItem onClick={onDelete} disabled={isDeleting} className="text-destructive">
-      {isDeleting ? 'Deleting...' : 'Delete'}
+      {isDeleting ? 'Excluindo...' : 'Excluir'}
     </DropdownMenuItem>
   );
 };
@@ -54,7 +54,7 @@ export const columns: ColumnDef<Cupcake>[] = [
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Name
+          Nome
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       )
@@ -62,12 +62,12 @@ export const columns: ColumnDef<Cupcake>[] = [
   },
   {
     accessorKey: "price",
-    header: () => <div className="text-right">Price</div>,
+    header: () => <div className="text-right">Preço</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("price"))
-      const formatted = new Intl.NumberFormat("en-US", {
+      const formatted = new Intl.NumberFormat("pt-BR", {
         style: "currency",
-        currency: "USD",
+        currency: "BRL",
       }).format(amount)
 
       return <div className="text-right font-medium">{formatted}</div>
@@ -82,7 +82,7 @@ export const columns: ColumnDef<Cupcake>[] = [
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-              Stock
+              Estoque
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           </div>
@@ -112,9 +112,9 @@ export const columns: ColumnDef<Cupcake>[] = [
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuLabel>Ações</DropdownMenuLabel>
               <ProductDialog cupcakeToEdit={cupcake}>
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit</DropdownMenuItem>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Editar</DropdownMenuItem>
               </ProductDialog>
               <DeleteMenuItem cupcakeId={cupcake.id} />
             </DropdownMenuContent>

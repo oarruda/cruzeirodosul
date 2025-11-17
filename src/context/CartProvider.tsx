@@ -17,17 +17,24 @@ interface CartContextType {
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    if (typeof window !== "undefined") {
-      const savedCart = localStorage.getItem("rainbow_cart");
-      return savedCart ? JSON.parse(savedCart) : [];
-    }
-    return [];
-  });
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
+  // Load from localStorage after hydration
   useEffect(() => {
-    localStorage.setItem("rainbow_cart", JSON.stringify(items));
-  }, [items]);
+    const savedCart = localStorage.getItem("rainbow_cart");
+    if (savedCart) {
+      setItems(JSON.parse(savedCart));
+    }
+    setIsHydrated(true);
+  }, []);
+
+  // Save to localStorage whenever items change (but only after hydration)
+  useEffect(() => {
+    if (isHydrated) {
+      localStorage.setItem("rainbow_cart", JSON.stringify(items));
+    }
+  }, [items, isHydrated]);
 
   const addToCart = (cupcake: Cupcake, quantity: number) => {
     setItems((prevItems) => {
