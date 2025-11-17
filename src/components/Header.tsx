@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { CakeSlice } from "lucide-react";
+import { useEffect, useState } from "react";
 import { CartSheet } from "./CartSheet";
 
 export default function Header() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <header className="bg-card/80 backdrop-blur-sm sticky top-0 z-40 border-b">
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
@@ -21,7 +28,7 @@ export default function Header() {
           >
             Admin
           </Link>
-          <CartSheet />
+          {isClient && <CartSheet />}
         </div>
       </div>
     </header>
