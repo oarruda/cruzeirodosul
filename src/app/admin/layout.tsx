@@ -1,16 +1,40 @@
-import AdminHeader from "@/components/admin/AdminHeader";
-import { getSession } from "@/lib/auth";
+"use client";
 
-export default async function AdminLayout({
+import AdminHeader from "@/components/admin/AdminHeader";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { LogIn } from "lucide-react";
+
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/admin/login");
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <LogIn className="h-8 w-8 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <AdminHeader user={session} />
+      <AdminHeader user={user} />
       <main className="container mx-auto p-4 sm:p-8">{children}</main>
     </div>
   );

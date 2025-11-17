@@ -25,8 +25,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { Cupcake } from "@/types";
 import { useToast } from "@/hooks/use-toast";
-import { addCupcakeAction, updateCupcakeAction } from "@/app/actions/product";
 import { Textarea } from "../ui/textarea";
+import { useFirebase } from "@/firebase";
+import { addDoc, collection, doc, setDoc } from "firebase/firestore";
 
 const productSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -47,6 +48,7 @@ type ProductDialogProps = {
 export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const { firestore } = useFirebase();
   const isEditMode = !!cupcakeToEdit;
 
   const form = useForm<ProductFormValues>({
@@ -73,10 +75,11 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
   const onSubmit = async (data: ProductFormValues) => {
     try {
       if (isEditMode) {
-        await updateCupcakeAction(cupcakeToEdit.id, data);
+        const cupcakeRef = doc(firestore, "cupcakes", cupcakeToEdit.id);
+        await setDoc(cupcakeRef, data, { merge: true });
         toast({ title: "Success", description: "Cupcake updated." });
       } else {
-        await addCupcakeAction(data);
+        await addDoc(collection(firestore, "cupcakes"), data);
         toast({ title: "Success", description: "New cupcake added." });
       }
       setOpen(false);
@@ -149,7 +152,7 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
                     <FormControl><Input placeholder="e.g. chocolate cupcake" {...field} /></FormControl>
                     <FormDescription>One or two keywords for AI image search.</FormDescription>
                     <FormMessage />
-                </FormItem>
+                </Item>
             )} />
 
             <Button type="submit" disabled={form.formState.isSubmitting}>

@@ -1,3 +1,4 @@
+"use client";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,13 +8,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getCupcakes } from "@/lib/mock-data";
 import { ProductDataTable } from "@/components/admin/ProductDataTable";
 import { columns } from "@/components/admin/columns";
 import { ProductDialog } from "@/components/admin/ProductDialog";
+import { useCollection, useFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { Cupcake } from "@/types";
 
-export default async function AdminDashboard() {
-  const data = await getCupcakes();
+export default function AdminDashboard() {
+  const { firestore } = useFirebase();
+  const cupcakesCollection = collection(firestore, "cupcakes");
+  const { data, isLoading } = useCollection<Cupcake>(cupcakesCollection);
 
   return (
     <div>
@@ -38,7 +43,8 @@ export default async function AdminDashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ProductDataTable columns={columns} data={data} />
+           {isLoading && <div>Loading...</div>}
+           {data && <ProductDataTable columns={columns} data={data} />}
         </CardContent>
       </Card>
     </div>

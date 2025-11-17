@@ -13,19 +13,21 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { Cupcake } from "@/types"
 import { ProductDialog } from "./ProductDialog"
-import { deleteCupcakeAction } from "@/app/actions/product"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { Badge } from "../ui/badge"
+import { useFirebase } from "@/firebase"
+import { doc, deleteDoc } from "firebase/firestore"
 
 const DeleteMenuItem = ({ cupcakeId }: { cupcakeId: string }) => {
   const { toast } = useToast();
   const [isDeleting, setIsDeleting] = useState(false);
+  const { firestore } = useFirebase();
 
   const onDelete = async () => {
     setIsDeleting(true);
     try {
-      await deleteCupcakeAction(cupcakeId);
+      await deleteDoc(doc(firestore, "cupcakes", cupcakeId));
       toast({ title: "Success", description: "Cupcake deleted." });
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Could not delete cupcake." });
@@ -101,21 +103,21 @@ export const columns: ColumnDef<Cupcake>[] = [
 
       return (
         <div className="text-right">
-            <ProductDialog cupcakeToEdit={cupcake}>
-                <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
-                    <span className="sr-only">Open menu</span>
-                    <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem asChild><div className="w-full">Edit</div></DropdownMenuItem>
-                    <DeleteMenuItem cupcakeId={cupcake.id} />
-                </DropdownMenuContent>
-                </DropdownMenu>
-            </ProductDialog>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <ProductDialog cupcakeToEdit={cupcake}>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit</DropdownMenuItem>
+              </ProductDialog>
+              <DeleteMenuItem cupcakeId={cupcake.id} />
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       )
     },
