@@ -11,13 +11,16 @@ import {
 import { ProductDataTable } from "@/components/admin/ProductDataTable";
 import { columns } from "@/components/admin/columns";
 import { ProductDialog } from "@/components/admin/ProductDialog";
-import { useCollection, useFirebase } from "@/firebase";
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Cupcake } from "@/types";
 
 export default function AdminDashboard() {
   const { firestore } = useFirebase();
-  const cupcakesCollection = collection(firestore, "cupcakes");
+  const cupcakesCollection = useMemoFirebase(
+    () => (firestore ? collection(firestore, "cupcakes") : null),
+    [firestore]
+  );
   const { data, isLoading } = useCollection<Cupcake>(cupcakesCollection);
 
   return (

@@ -1,13 +1,16 @@
 "use client";
 
 import { CupcakeCard } from "@/components/CupcakeCard";
-import { useCollection, useFirebase } from "@/firebase";
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import type { Cupcake } from "@/types";
 
 export default function Home() {
   const { firestore } = useFirebase();
-  const cupcakesCollection = collection(firestore, "cupcakes");
+  const cupcakesCollection = useMemoFirebase(
+    () => (firestore ? collection(firestore, "cupcakes") : null),
+    [firestore]
+  );
   const { data: cupcakes, isLoading } = useCollection<Cupcake>(cupcakesCollection);
 
   return (
