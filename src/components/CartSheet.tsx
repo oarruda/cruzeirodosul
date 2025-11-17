@@ -22,7 +22,7 @@ import { useStoreSettings } from "@/hooks/use-store-settings";
 
 export function CartSheet() {
   const { items, totalItems, totalPrice, removeFromCart, clearCart } = useCart();
-  const settings = useStoreSettings();
+  const { settings } = useStoreSettings();
   const [open, setOpen] = useState(false);
 
   const cartButtonColor = settings.cartButtonColor || '#22c55e';

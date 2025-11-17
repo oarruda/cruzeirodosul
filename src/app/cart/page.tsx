@@ -84,7 +84,7 @@ export default function CartPage() {
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [showPixDialog, setShowPixDialog] = useState(false);
   const [orderDetails, setOrderDetails] = useState<CheckoutFormValues | null>(null);
-  const settings = useStoreSettings();
+  const { settings } = useStoreSettings();
   const buttonColor = settings.buttonColor || '#22c55e';
 
   const form = useForm<CheckoutFormValues>({

@@ -28,7 +28,7 @@ export function CupcakeCard({ cupcake }: CupcakeCardProps) {
   const [showViewCart, setShowViewCart] = useState(false);
   const { addToCart } = useCart();
   const { toast } = useToast();
-  const settings = useStoreSettings();
+  const { settings } = useStoreSettings();
 
   const handleAddToCart = () => {
     addToCart(cupcake, quantity);

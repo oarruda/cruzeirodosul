@@ -25,7 +25,7 @@ import { useStoreSettings } from "@/hooks/use-store-settings";
 export default function AdminDashboard() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
-  const settings = useStoreSettings();
+  const { settings } = useStoreSettings();
   const buttonColor = settings.buttonColor || '#22c55e';
   const cupcakesCollection = useMemoFirebase(
     () => (firestore ? collection(firestore, "cupcakes") : null),
@@ -80,17 +80,27 @@ export default function AdminDashboard() {
   const handleDelete = async (productId: string) => {
     if (!confirm("Tem certeza que deseja excluir este produto?")) return;
     
+    if (!firestore) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Firestore não inicializado.",
+      });
+      return;
+    }
+    
     try {
-      await deleteDoc(doc(firestore!, "cupcakes", productId));
+      await deleteDoc(doc(firestore, "cupcakes", productId));
       toast({
         title: "Produto excluído!",
         description: "O produto foi removido com sucesso.",
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Erro ao excluir produto:", error);
       toast({
         variant: "destructive",
         title: "Erro ao excluir",
-        description: "Não foi possível excluir o produto.",
+        description: error?.message || "Não foi possível excluir o produto.",
       });
     }
   };

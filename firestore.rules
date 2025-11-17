@@ -30,8 +30,11 @@ service cloud.firestore {
       allow get, list: if true;
 
       // Allow admins (custom claim) OR the specific admin email while configuring claims.
-      allow create, delete: if (isAdmin() || (request.auth.token.email == "rafael@rafaelarruda.com"))
+      allow create: if (isAdmin() || (request.auth.token.email == "rafael@rafaelarruda.com"))
         && validCupcake(request.resource.data);
+      
+      // Delete doesn't have request.resource.data, so only check auth
+      allow delete: if (isAdmin() || (request.auth.token.email == "rafael@rafaelarruda.com"));
       
       // Allow stock updates for anyone (needed for order processing)
       // Only the stock field can be updated, and it must decrease
