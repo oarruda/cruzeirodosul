@@ -73,6 +73,14 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
   });
 
   const onSubmit = async (data: ProductFormValues) => {
+    if (!firestore) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Firestore is not available.",
+        });
+        return;
+    }
     try {
       if (isEditMode) {
         const cupcakeRef = doc(firestore, "cupcakes", cupcakeToEdit.id);
