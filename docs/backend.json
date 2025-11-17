@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "Cupcake": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Cupcake",
+      "type": "object",
+      "description": "Represents a cupcake product available for sale.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the cupcake."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the cupcake flavor (e.g., Vanilla, Chocolate)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the cupcake, including ingredients and flavor profile."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image representing the cupcake.",
+          "format": "uri"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the cupcake."
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "Number of cupcakes currently in stock."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl",
+        "price",
+        "stockQuantity"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a customer order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Email address of the customer who placed the order.",
+          "format": "email"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        }
+      },
+      "required": [
+        "id",
+        "orderDate",
+        "customerEmail",
+        "totalAmount"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents a single item within an order (a specific cupcake and its quantity).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "cupcakeId": {
+          "type": "string",
+          "description": "Reference to the Cupcake being ordered. (Relationship: Cupcake 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the cupcake ordered."
+        },
+        "itemPrice": {
+          "type": "number",
+          "description": "Price of a single cupcake unit."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "cupcakeId",
+        "quantity",
+        "itemPrice"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/cupcakes/{cupcakeId}",
+        "definition": {
+          "entityName": "Cupcake",
+          "schema": {
+            "$ref": "#/backend/entities/Cupcake"
+          },
+          "description": "Stores cupcake product information. Publicly readable.",
+          "params": [
+            {
+              "name": "cupcakeId",
+              "description": "Unique identifier for the cupcake."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores customer order information. Only accessible to the user who created the order and admins. Includes denormalized 'customerEmail'.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores individual items within an order. Only accessible to the user who created the order and admins.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order this item belongs to."
+            },
+            {
+              "name": "orderItemId",
+              "description": "Unique identifier for the order item."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage a cupcake store's data, focusing on products (cupcakes), orders, and administrative access. It prioritizes security, scalability, and ease of maintenance using the principles of Authorization Independence and Structural Segregation.  \n\nCupcakes are stored in a root-level `cupcakes` collection, allowing easy listing and retrieval. Orders are stored in a `orders` collection. OrderItems, representing individual cupcakes within an order, are stored in a subcollection of `orders`.\n\n**Authorization Independence:** Authorization Independence is implicitly achieved, as the collections do not require `get()` calls to other documents.\n\n**Structural Segregation (Homogeneous Security Posture):** Each collection houses data with similar access control needs. Cupcakes are publicly readable, while orders are generally only accessible to the user who created them and administrators (whose access isn't implemented as part of this structure).\n\n**QAPs (Rules are not Filters):**  The `cupcakes` collection allows for secure listing, as the rules can simply allow read access to all documents in the collection. The `orders` and `orderItems` collections, by virtue of being path-based, also support secure listing."
+  }
+}

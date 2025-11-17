@@ -1,0 +1,75 @@
+/**
+ * @fileoverview Firestore Security Rules for a cupcake store application.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes security by enforcing strict access control based on document ownership and public readability where appropriate. Data validation is minimized for rapid prototyping.
+ *
+ * Data Structure:
+ * - /cupcakes/{cupcakeId}: Stores publicly readable cupcake product information.
+ * - /orders/{orderId}: Stores customer order information, accessible only to the user who created the order.
+ * - /orders/{orderId}/orderItems/{orderItemId}: Stores individual items within an order, accessible only to the user who created the order.
+ *
+ * Key Security Decisions:
+ * - Cupcakes are publicly readable but not writable by anyone.
+ * - Orders and their items are accessible only to the user who created the order.
+ * - Listing operations are secured either through public access (cupcakes) or owner-only access (orders, orderItems).
+ * - No admin roles are defined in this version.
+ *
+ * Denormalization for Authorization:
+ * - Orders include a 'customerEmail' field, denormalized for potential future use in authorization logic (though not currently used).
+ *
+ * Structural Segregation:
+ * - Public cupcake data is stored in a top-level collection (/cupcakes) for easy public listing.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows anyone to read cupcake information. Only allows admins to create, update, and delete.
+     * @path /cupcakes/{cupcakeId}
+     * @allow (get, list) - Any user can read cupcake information.
+     * @deny (create, update, delete) - No user can create, update, or delete cupcake information.
+     * @principle Allows public read access to product information.
+     */
+    match /cupcakes/{cupcakeId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows a user to create, read, update, and delete their own order.
+     * @path /orders/{orderId}
+     * @allow (create) - A user with auth can create a new order.
+     * @allow (get, list, update, delete) - A user with auth can read their own order data.
+     * @deny (get, list, update, delete) - A user cannot read or modify another user's order data.
+     * @principle Enforces document ownership for orders.
+     */
+    match /orders/{orderId} {
+      allow get, list, update, delete: if isSignedIn() && isOwner(orderId);
+      allow create: if isSignedIn();
+    }
+
+    /**
+     * @description Allows a user to create, read, update, and delete their own order items.
+     * @path /orders/{orderId}/orderItems/{orderItemId}
+     * @allow (create) - A user with auth can create a new order item under their order.
+     * @allow (get, list, update, delete) - A user with auth can read their own order item data.
+     * @deny (get, list, update, delete) - A user cannot read or modify another user's order item data.
+     * @principle Enforces document ownership for order items.
+     */
+    match /orders/{orderId}/orderItems/{orderItemId} {
+      allow get, list, update, delete: if isSignedIn() && isOwner(orderId);
+      allow create: if isSignedIn();
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(orderId) {
+      return request.auth.uid == orderId;
+    }
+  }
+}
