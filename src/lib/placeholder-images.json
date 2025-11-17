@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "vanilla-delight",
+      "description": "A classic vanilla cupcake with rainbow sprinkles.",
+      "imageUrl": "https://images.unsplash.com/photo-1519869325930-281384150729?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx2YW5pbGxhJTIwY3VwY2FrZXxlbnwwfHx8fDE3NjMzMTkzODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vanilla cupcake"
+    },
+    {
+      "id": "chocolate-dream",
+      "description": "Rich dark chocolate cupcake with a creamy fudge frosting.",
+      "imageUrl": "https://images.unsplash.com/photo-1606188074044-fcd750f6996a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaG9jb2xhdGUlMjBjdXBjYWtlfGVufDB8fHx8MTc2MzMxOTM4Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate cupcake"
+    },
+    {
+      "id": "red-velvet-romance",
+      "description": "A southern classic with cream cheese frosting.",
+      "imageUrl": "https://images.unsplash.com/photo-1544772546-4357b9384b60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cmVkJTIwdmVsdmV0fGVufDB8fHx8MTc2MzMwMzMzMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "red velvet"
+    },
+    {
+      "id": "strawberry-bliss",
+      "description": "Fresh strawberry cupcake with a light, fruity frosting.",
+      "imageUrl": "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHJhd2JlcnJ5JTIwY3VwY2FrZXxlbnwwfHx8fDE3NjMzODkzNjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "strawberry cupcake"
+    },
+    {
+      "id": "lemon-zest",
+      "description": "Tangy lemon cupcake with a sweet citrus glaze.",
+      "imageUrl": "https://images.unsplash.com/photo-1590080874810-8180c3eb1016?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsZW1vbiUyMGN1cGNha2V8ZW58MHx8fHwxNzYzMzg5MzYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lemon cupcake"
+    },
+    {
+      "id": "blueberry-burst",
+      "description": "Bursting with fresh blueberries and a hint of vanilla.",
+      "imageUrl": "https://images.unsplash.com/photo-1722251172860-39856cdd3bcd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxibHVlYmVycnklMjBjdXBjYWtlfGVufDB8fHx8MTc2MzM4OTM2MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "blueberry cupcake"
+    },
+    {
+      "id": "rainbow-surprise",
+      "description": "A colorful cupcake with a funfetti-filled center.",
+      "imageUrl": "https://images.unsplash.com/photo-1646318753516-078a7ddcc770?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cmFpbmJvdyUyMGN1cGNha2V8ZW58MHx8fHwxNzYzMzg5MzYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rainbow cupcake"
+    },
+    {
+      "id": "caramel-craze",
+      "description": "Sweet caramel cupcake drizzled with more caramel.",
+      "imageUrl": "https://images.unsplash.com/photo-1594054899343-799efd4989a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjYXJhbWVsJTIwY3VwY2FrZXxlbnwwfHx8fDE3NjMzODkzNjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "caramel cupcake"
+    }
+  ]
 }

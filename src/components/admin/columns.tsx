@@ -1,0 +1,123 @@
+"use client"
+
+import { ColumnDef } from "@tanstack/react-table"
+import { ArrowUpDown, MoreHorizontal } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import type { Cupcake } from "@/types"
+import { ProductDialog } from "./ProductDialog"
+import { deleteCupcakeAction } from "@/app/actions/product"
+import { useToast } from "@/hooks/use-toast"
+import { useState } from "react"
+import { Badge } from "../ui/badge"
+
+const DeleteMenuItem = ({ cupcakeId }: { cupcakeId: string }) => {
+  const { toast } = useToast();
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const onDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteCupcakeAction(cupcakeId);
+      toast({ title: "Success", description: "Cupcake deleted." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: "Could not delete cupcake." });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <DropdownMenuItem onClick={onDelete} disabled={isDeleting} className="text-destructive">
+      {isDeleting ? 'Deleting...' : 'Delete'}
+    </DropdownMenuItem>
+  );
+};
+
+
+export const columns: ColumnDef<Cupcake>[] = [
+  {
+    accessorKey: "name",
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Name
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      )
+    },
+  },
+  {
+    accessorKey: "price",
+    header: () => <div className="text-right">Price</div>,
+    cell: ({ row }) => {
+      const amount = parseFloat(row.getValue("price"))
+      const formatted = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+      }).format(amount)
+
+      return <div className="text-right font-medium">{formatted}</div>
+    },
+  },
+  {
+    accessorKey: "stock",
+    header: ({ column }) => {
+        return (
+          <div className="text-center">
+            <Button
+              variant="ghost"
+              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            >
+              Stock
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        )
+      },
+    cell: ({ row }) => {
+        const stock = row.getValue("stock") as number;
+        return (
+            <div className="text-center">
+                <Badge variant={stock < 10 ? 'destructive' : 'secondary'}>{stock}</Badge>
+            </div>
+        )
+    }
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => {
+      const cupcake = row.original
+
+      return (
+        <div className="text-right">
+            <ProductDialog cupcakeToEdit={cupcake}>
+                <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem asChild><div className="w-full">Edit</div></DropdownMenuItem>
+                    <DeleteMenuItem cupcakeId={cupcake.id} />
+                </DropdownMenuContent>
+                </DropdownMenu>
+            </ProductDialog>
+        </div>
+      )
+    },
+  },
+]
