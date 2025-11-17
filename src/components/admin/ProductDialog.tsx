@@ -26,8 +26,8 @@ import { z } from "zod";
 import type { Cupcake } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "../ui/textarea";
-import { useFirebase } from "@/firebase";
-import { addDoc, collection, doc, setDoc } from "firebase/firestore";
+import { useFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 
 const productSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -81,24 +81,18 @@ export function ProductDialog({ children, cupcakeToEdit }: ProductDialogProps) {
         });
         return;
     }
-    try {
-      if (isEditMode) {
-        const cupcakeRef = doc(firestore, "cupcakes", cupcakeToEdit.id);
-        await setDoc(cupcakeRef, data, { merge: true });
-        toast({ title: "Success", description: "Cupcake updated." });
-      } else {
-        await addDoc(collection(firestore, "cupcakes"), data);
-        toast({ title: "Success", description: "New cupcake added." });
-      }
-      setOpen(false);
-      form.reset();
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "An error occurred. Please try again.",
-      });
+    
+    if (isEditMode && cupcakeToEdit) {
+      const cupcakeRef = doc(firestore, "cupcakes", cupcakeToEdit.id);
+      setDocumentNonBlocking(cupcakeRef, data, { merge: true });
+      toast({ title: "Success", description: "Cupcake updated." });
+    } else {
+      const cupcakesCollection = collection(firestore, "cupcakes");
+      addDocumentNonBlocking(cupcakesCollection, data);
+      toast({ title: "Success", description: "New cupcake added." });
     }
+    setOpen(false);
+    form.reset();
   };
 
   return (

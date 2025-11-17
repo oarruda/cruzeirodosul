@@ -16,7 +16,7 @@ import { ProductDialog } from "./ProductDialog"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import { Badge } from "../ui/badge"
-import { useFirebase } from "@/firebase"
+import { useFirebase, deleteDocumentNonBlocking } from "@/firebase"
 import { doc, deleteDoc } from "firebase/firestore"
 
 const DeleteMenuItem = ({ cupcakeId }: { cupcakeId: string }) => {
@@ -24,16 +24,17 @@ const DeleteMenuItem = ({ cupcakeId }: { cupcakeId: string }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const { firestore } = useFirebase();
 
-  const onDelete = async () => {
-    setIsDeleting(true);
-    try {
-      await deleteDoc(doc(firestore, "cupcakes", cupcakeId));
-      toast({ title: "Success", description: "Cupcake deleted." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Could not delete cupcake." });
-    } finally {
-      setIsDeleting(false);
+  const onDelete = () => {
+    if (!firestore) {
+        toast({ variant: "destructive", title: "Error", description: "Firestore not available." });
+        return;
     }
+    setIsDeleting(true);
+    const docRef = doc(firestore, "cupcakes", cupcakeId);
+    deleteDocumentNonBlocking(docRef);
+    toast({ title: "Success", description: "Cupcake deleted." });
+    // Note: No finally block needed as we are not awaiting
+    setIsDeleting(false); 
   };
 
   return (
