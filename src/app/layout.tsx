@@ -8,7 +8,7 @@ import { FirebaseClientProvider } from "@/firebase";
 import BodyWrapper from "@/components/BodyWrapper";
 
 export const metadata: Metadata = {
-  title: "Cupcakes Lisboa",
+  title: "Cupcake EAD",
   description: "Os cupcakes mais deliciosos, a um clique de distância!",
 };
 

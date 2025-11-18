@@ -34,14 +34,14 @@ export default function Header() {
             <>
               <CakeSlice className="h-8 w-8" style={{ color: textColor }} />
               <span className="font-headline text-2xl font-bold uppercase" style={{ color: textColor }}>
-                {loading ? "Cupcakes Lisboa" : settings.storeName}
+                {loading ? "Cupcake EAD" : settings.storeName}
               </span>
             </>
           ) : (
             <>
               <CakeSlice className="h-8 w-8" style={{ color: textColor }} />
               <span className="font-headline text-2xl font-bold uppercase" style={{ color: textColor }}>
-                {loading ? "Cupcakes Lisboa" : settings.storeName}
+                {loading ? "Cupcake EAD" : settings.storeName}
               </span>
             </>
           )}

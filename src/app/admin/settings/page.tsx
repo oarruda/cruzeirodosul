@@ -42,7 +42,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState<StoreSettings>({
-    storeName: "Cupcakes Lisboa",
+    storeName: "Cupcake EAD",
     logoUrl: "",
     whatsappNumber: "5511994778554",
     cnpj: "",

@@ -42,7 +42,7 @@ export default function AdminHeader({ user }: { user: User | null }) {
           className="flex items-center gap-2 text-lg font-semibold md:text-base"
         >
           <CakeSlice className="h-6 w-6 text-primary" />
-          <span className="sr-only">Cupcakes Lisboa</span>
+          <span className="sr-only">Cupcake EAD</span>
         </Link>
         <Link
           href="/admin"

@@ -25,7 +25,7 @@ export type StoreSettings = {
 };
 
 const defaultSettings: StoreSettings = {
-  storeName: "Cupcakes Lisboa",
+  storeName: "Cupcake EAD",
   logoUrl: "",
   whatsappNumber: "5511994778554",
   cnpj: "",
