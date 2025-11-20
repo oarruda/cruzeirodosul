@@ -638,24 +638,24 @@ export default function CartPage() {
       <Dialog open={showPixDialog} onOpenChange={setShowPixDialog}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="text-2xl">Pagamento via PIX</DialogTitle>
-            <DialogDescription className="text-base pt-4">
+            <DialogTitle className="text-2xl" style={{ color: '#000000' }}>Pagamento via PIX</DialogTitle>
+            <DialogDescription className="text-base pt-4" style={{ color: '#000000' }}>
               Seu pedido foi confirmado! Para concluir, realize o pagamento via PIX em até <strong className="text-primary">5 minutos</strong>.
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4 py-4">
             <div className="bg-muted p-4 rounded-lg space-y-2">
-              <p className="text-sm font-medium">Chave PIX (Telefone):</p>
+              <p className="text-sm font-medium" style={{ color: '#000000' }}>Chave PIX (Telefone):</p>
               <p className="text-2xl font-bold text-primary">(11) 98537-4112</p>
             </div>
             
             <div className="bg-primary/10 p-4 rounded-lg">
-              <p className="text-sm font-medium mb-2">Valor total do pedido:</p>
+              <p className="text-sm font-medium mb-2" style={{ color: '#000000' }}>Valor total do pedido:</p>
               <p className="text-3xl font-bold text-primary">R$ {totalPrice.toFixed(2)}</p>
             </div>
 
-            <div className="text-sm text-muted-foreground space-y-1">
+            <div className="text-sm space-y-1" style={{ color: '#000000' }}>
               <p>• Abra o aplicativo do seu banco</p>
               <p>• Escolha a opção PIX</p>
               <p>• Cole ou digite a chave acima</p>
@@ -668,6 +668,11 @@ export default function CartPage() {
               variant="outline" 
               onClick={handlePixDialogClose}
               className="w-full sm:w-auto"
+              style={{
+                backgroundColor: '#dc2626',
+                borderColor: '#dc2626',
+                color: 'white'
+              }}
             >
               Fechar
             </Button>
